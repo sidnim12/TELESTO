@@ -7,7 +7,6 @@ from .batch_comparison import (
     VariableComparison,
     compare_batches,
 )
-
 from .deviation_detection import (
     DeviationDetectionError,
     DeviationDetectionResult,
@@ -16,7 +15,6 @@ from .deviation_detection import (
     DeviationWarning,
     detect_deviations,
 )
-
 from .diagnostic_reasoning import (
     DiagnosticAssessment,
     DiagnosticEvidence,
@@ -26,7 +24,17 @@ from .diagnostic_reasoning import (
     DiagnosticWarning,
     assess_diagnostic_patterns,
 )
-
+from .measurement_recommendations import (
+    MeasurementContext,
+    MeasurementOption,
+    MeasurementConstraints,
+    MeasurementTarget,
+    MeasurementRecommendation,
+    MeasurementPlanningWarning,
+    MeasurementRecommendationResult,
+    MeasurementRecommendationError,
+    recommend_measurements,
+)
 
 __all__ = [
     "BatchComparison",
@@ -47,4 +55,13 @@ __all__ = [
     "DiagnosticReasoningError",
     "DiagnosticWarning",
     "assess_diagnostic_patterns",
+    "MeasurementContext",
+    "MeasurementOption",
+    "MeasurementConstraints",
+    "MeasurementTarget",
+    "MeasurementRecommendation",
+    "MeasurementPlanningWarning",
+    "MeasurementRecommendationResult",
+    "MeasurementRecommendationError",
+    "recommend_measurements",
 ]
