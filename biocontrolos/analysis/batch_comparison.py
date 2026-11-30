@@ -53,6 +53,9 @@ class VariableComparison:
     skipped_duration_h: float
     coverage_fraction: float
 
+    # Each tuple is a continuous interval supported by valid paired data.
+    valid_intervals: tuple[tuple[float, float], ...]
+
 
 @dataclass(frozen=True)
 class BatchComparison:
@@ -133,12 +136,10 @@ def _interpolate(
 
     position = bisect_left(times, target_time)
 
-    # Exact source timestamp.
     if position < len(times) and times[position] == target_time:
         value = values[position]
         return None if value is None else float(value)
 
-    # Extrapolation is not permitted.
     if position == 0 or position == len(times):
         return None
 
@@ -148,7 +149,6 @@ def _interpolate(
     left_value = values[position - 1]
     right_value = values[position]
 
-    # Never interpolate across a missing measurement.
     if left_value is None or right_value is None:
         return None
 
@@ -172,7 +172,6 @@ def _integrate_absolute_linear_error(
     left_abs = abs(left_deviation)
     right_abs = abs(right_deviation)
 
-    # The deviation crosses zero inside this interval.
     if (
         left_deviation < 0 < right_deviation
         or right_deviation < 0 < left_deviation
@@ -185,7 +184,6 @@ def _integrate_absolute_linear_error(
             / (2.0 * denominator)
         )
 
-    # The deviation does not cross zero.
     return duration * (left_abs + right_abs) / 2.0
 
 
@@ -239,9 +237,6 @@ def _compare_variable(
     Between adjacent source timestamps, the trajectories are assumed to be
     piecewise linear.
 
-    MAE, RMSE and signed bias are calculated by integrating the deviation
-    over valid time intervals and dividing by the valid comparison duration.
-
     No extrapolation or interpolation across missing values is performed.
     """
 
@@ -255,7 +250,6 @@ def _compare_variable(
     if total_duration <= 0:
         return None
 
-    # Evaluate both trajectories at every point in the comparison grid.
     aligned_nodes: list[
         tuple[float | None, float | None]
     ] = []
@@ -285,10 +279,9 @@ def _compare_variable(
     compared_duration = 0.0
     maximum_error = 0.0
 
-    # Store indices of nodes belonging to at least one valid interval.
     supported_node_indices: set[int] = set()
+    valid_intervals: list[tuple[float, float]] = []
 
-    # Compare consecutive intervals.
     for index in range(len(comparison_grid) - 1):
 
         left_time = comparison_grid[index]
@@ -302,9 +295,6 @@ def _compare_variable(
         ref_left, cur_left = aligned_nodes[index]
         ref_right, cur_right = aligned_nodes[index + 1]
 
-        # Both batches must have valid values at both endpoints.
-        # Because the grid contains every source timestamp, there are no
-        # unrepresented source observations inside this interval.
         if any(
             value is None
             for value in (
@@ -354,7 +344,10 @@ def _compare_variable(
         supported_node_indices.add(index)
         supported_node_indices.add(index + 1)
 
-    # Isolated paired points do not establish a valid comparison interval.
+        valid_intervals.append(
+            (left_time, right_time)
+        )
+
     if compared_duration <= 0:
         return None
 
@@ -384,7 +377,6 @@ def _compare_variable(
         )
     )
 
-    # Time-weighted metrics.
     mae = (
         absolute_error_integral / compared_duration
     )
@@ -429,6 +421,7 @@ def _compare_variable(
         compared_duration_h=compared_duration,
         skipped_duration_h=skipped_duration,
         coverage_fraction=coverage_fraction,
+        valid_intervals=tuple(valid_intervals),
     )
 
 
@@ -536,9 +529,6 @@ def compare_batches(
             "The batches have no shared process variables."
         )
 
-    # Include every source timestamp in the shared time interval.
-    # This partitions both piecewise-linear trajectories into intervals
-    # on which their difference is also piecewise linear.
     comparison_grid = tuple(
         sorted(
             {
