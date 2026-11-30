@@ -17,6 +17,16 @@ from .deviation_detection import (
     detect_deviations,
 )
 
+from .diagnostic_reasoning import (
+    DiagnosticAssessment,
+    DiagnosticEvidence,
+    DiagnosticHypothesis,
+    DiagnosticPattern,
+    DiagnosticReasoningError,
+    DiagnosticWarning,
+    assess_diagnostic_patterns,
+)
+
 
 __all__ = [
     "BatchComparison",
@@ -30,4 +40,11 @@ __all__ = [
     "DeviationRule",
     "DeviationWarning",
     "detect_deviations",
+    "DiagnosticAssessment",
+    "DiagnosticEvidence",
+    "DiagnosticHypothesis",
+    "DiagnosticPattern",
+    "DiagnosticReasoningError",
+    "DiagnosticWarning",
+    "assess_diagnostic_patterns",
 ]
