@@ -7,6 +7,16 @@ from .batch_comparison import (
     VariableComparison,
     compare_batches,
 )
+from .data_quality import (
+    DataQualityError,
+    DataQualityFinding,
+    DatasetQualityProfile,
+    MissingRun,
+    SamplingQualityProfile,
+    TimeGap,
+    VariableQualityProfile,
+    profile_dataset_quality,
+)
 from .deviation_detection import (
     DeviationDetectionError,
     DeviationDetectionResult,
@@ -42,6 +52,14 @@ __all__ = [
     "ComparisonWarning",
     "VariableComparison",
     "compare_batches",
+    "DataQualityError",
+    "DataQualityFinding",
+    "DatasetQualityProfile",
+    "MissingRun",
+    "SamplingQualityProfile",
+    "TimeGap",
+    "VariableQualityProfile",
+    "profile_dataset_quality",
     "DeviationDetectionError",
     "DeviationDetectionResult",
     "DeviationEvent",
